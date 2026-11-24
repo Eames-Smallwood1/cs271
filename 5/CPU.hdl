@@ -32,5 +32,31 @@ CHIP CPU {
         pc[15];          // address of next instruction
 
     PARTS:
-	//// Replace this comment with your code.
+    Not(in=instruction[15] , out=aInst );
+    Mux16(a=instruction , b=aluInst , sel=instruction[15] , out=aInput );
+    Or(a=aInst , b=instruction[5] , out=aLoad );
+	ARegister(in=aInput , load=aLoad , out=aOut, out[0..14]=addressM );
+
+    And(a=instruction[15] , b=instruction[4] , out=dLoad );
+    DRegister(in=aluInst , load=dLoad , out=dOut );
+
+    Mux16(a=aOut , b=inM , sel=instruction[12] , out=aORmem );
+    ALU(x=dOut , y=aORmem , zx=instruction[11] , nx=instruction[10] , zy=instruction[9] , ny=instruction[8] , f=instruction[7] , no=instruction[6] , out=aluInst, out=outM , zr=zero , ng=negative );
+    And(a=instruction[15] , b=instruction[3] , out=writeM );
+
+    Or(a=negative, b=zero, out=nonPositive);
+    Not(in=nonPositive, out=pos);
+
+
+    And(a=instruction[2] , b=negative , out=jNeg );
+    And(a=instruction[1] , b=zero , out=jZ );
+    And(a=instruction[0] , b=pos , out=jPos );
+
+    Or(a=jNeg , b=jPos , out=negpos );
+    Or(a=negpos , b=jZ , out=jmpc );
+    And(a=jmpc , b=instruction[15] , out=jmp );
+
+
+    PC(in=aOut , load=jmp , inc=true , reset=reset , out[0..14]=pc );
+
 }
