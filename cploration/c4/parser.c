@@ -1,0 +1,62 @@
+/****************************************
+ * C-ploration 4 for CS 271
+ * 
+ * [NAME] $YOUR_NAME$
+ * [TERM] FALL $YEAR$
+ * 
+ ****************************************/
+#include "parser.h"
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+
+
+/* Function: strip
+ * -------------
+ * remove whitespace and comments from a line
+ *
+ * s: the char* string to strip
+ *
+ * returns: the stripped char* string
+ */
+char *strip(char *s) {
+    int len = strlen(s) + 1;
+    int i = 0;
+
+    char s_new[len];
+
+    for (char *s2 = s; *s2; s2++) {
+        if (s2[0] == '/' && s2[1] == '/') {
+            break;
+        } else if (!isspace((unsigned char)*s2)) {
+            s_new[i++] = *s2;
+        }
+    }
+
+    s_new[i] = '\0';
+    strcpy(s, s_new);
+
+    return s;
+}
+
+/* Function: parse
+ * -------------
+ * iterate each line in the file and strip whitespace and comments. 
+ *
+ * file: pointer to FILE to parse
+ *
+ * returns: nothing
+ */
+void parse(FILE * file){
+	char line[MAX_LINE_LENGTH]= "";
+	while (fgets(line, MAX_LINE_LENGTH, file) != NULL) {
+		strip(line);
+		if(*line == '\0'){
+			continue;
+		}
+		else{
+			printf("%s\n", line);
+		}
+	}
+	
+}
